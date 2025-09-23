@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS nodes (
   tags JSONB NOT NULL DEFAULT '[]'::jsonb,
   properties JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  version INTEGER NOT NULL DEFAULT 1,
   CONSTRAINT nodes_internal_id_unique UNIQUE (internal_id)
 );
 
@@ -36,6 +37,7 @@ CREATE TABLE IF NOT EXISTS edges (
   tags JSONB NOT NULL DEFAULT '[]'::jsonb,
   properties JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  version INTEGER NOT NULL DEFAULT 1,
   CONSTRAINT edges_internal_id_unique UNIQUE (internal_id)
 );
 

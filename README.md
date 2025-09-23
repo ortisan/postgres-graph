@@ -303,3 +303,52 @@ CREATE INDEX nodes_tags_gin ON graph.nodes USING GIN (tags);
 - Start with the current non‑partitioned schema and proper indexes. Measure. If you find label‑pinned hotspots and data sizes justify it, we can help you migrate to the composite‑key partitioned design outlined above.
 
 If you want us to implement the partitioned variant in this repository, please confirm and we’ll prepare a migration (breaking change) with the composite keys, updated FKs, and seed/scripts adjusted accordingly.
+
+
+## Optimistic locking
+We added optimistic concurrency control to nodes and edges using a numeric version column.
+
+- Database: columns `graph.nodes.version` and `graph.edges.version` (INTEGER NOT NULL DEFAULT 1).
+- Behavior: ORMs use the version column to detect lost updates. On each successful UPDATE, the version is incremented.
+- Migration: init scripts only run on a fresh volume. To apply schema changes on an existing setup, run `docker compose down -v` (DELETES data) and then `docker compose up -d`.
+
+### Python (SQLAlchemy)
+- The Node and Edge models now define a `version` column and set ORM mapper args for optimistic locking.
+- When you load a row and then call `session.commit()` after modifications, SQLAlchemy will include the original version in the UPDATE and increment it atomically.
+- If another transaction updated the same row in between, the UPDATE will affect 0 rows and SQLAlchemy raises `sqlalchemy.orm.exc.StaleDataError`.
+- Handle this by catching the exception and retrying the transaction if appropriate.
+
+Example pattern:
+```py
+from sqlalchemy.orm.exc import StaleDataError
+
+try:
+    with session_scope(make_engine()) as s:
+        node = s.get(Node, some_id)
+        node.properties["nickname"] = {"type":"string","value":"Ace"}
+        # commit triggers version check
+except StaleDataError:
+    # reload and retry, or surface a 409 Conflict in an API
+    pass
+```
+
+### TypeScript (TypeORM)
+- The Node and Edge entities now include `@VersionColumn()` named `version`.
+- TypeORM automatically includes the current version in UPDATEs and bumps the version on success.
+- On conflict, it throws `OptimisticLockVersionMismatchError`. Catch and retry as needed.
+
+Example pattern:
+```ts
+import { OptimisticLockVersionMismatchError } from 'typeorm';
+
+try {
+  const repo = dataSource.getRepository(Node);
+  const node = await repo.findOneByOrFail({ internalId: 'person:alice' });
+  node.properties.nickname = { type: 'string', value: 'Ace' };
+  await repo.save(node); // will increment version
+} catch (e) {
+  if (e instanceof OptimisticLockVersionMismatchError) {
+    // reload and retry, or surface HTTP 409
+  }
+}
+```

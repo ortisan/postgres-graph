@@ -68,6 +68,7 @@ class Node(Base):
     tags: Mapped[list] = mapped_column(JSONB, default=list)
     properties: Mapped[dict] = mapped_column(JSONB, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
 
     # Constraints / Indexes
     __table_args__ = (
@@ -78,6 +79,12 @@ class Node(Base):
         Index("nodes_internal_id_idx", internal_id),
         {"schema": GRAPH_SCHEMA},
     )
+
+    # Optimistic locking
+    __mapper_args__ = {
+        "version_id_col": version,
+        "version_id_generator": lambda v: (v or 0) + 1,
+    }
 
     # Relationships
     label_ref: Mapped[NodeLabel] = relationship(back_populates="nodes")
@@ -111,6 +118,7 @@ class Edge(Base):
     tags: Mapped[list] = mapped_column(JSONB, default=list)
     properties: Mapped[dict] = mapped_column(JSONB, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
 
     # Constraints / Indexes
     __table_args__ = (
@@ -130,6 +138,12 @@ class Edge(Base):
         Index("edges_tags_gin", tags, postgresql_using="gin"),
         {"schema": GRAPH_SCHEMA},
     )
+
+    # Optimistic locking
+    __mapper_args__ = {
+        "version_id_col": version,
+        "version_id_generator": lambda v: (v or 0) + 1,
+    }
 
     # Relationships
     source_node: Mapped[Node] = relationship(
