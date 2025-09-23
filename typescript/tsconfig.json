@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ES2020",
+    "moduleResolution": "node",
+    "outDir": "dist",
+    "rootDir": "src",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": false,
+    "emitDecoratorMetadata": false,
+    "sourceMap": true
+  },
+  "include": [
+    "src/main.ts",
+    "src/db.ts",
+    "src/schema.ts",
+    "src/types.d.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}

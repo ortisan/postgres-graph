@@ -1,0 +1,57 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Compiled extensions
+*.so
+
+# Distribution / packaging
+.build/
+build/
+dist/
+.eggs/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+.env
+.env.*
+.python-version
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+.coverage.*
+hmlcov/
+htmlcov/
+
+# Type checkers & linters
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pytype/
+
+# Caches
+.cache/
+
+# Editors / IDE
+.vscode/
+.idea/
+*.iml
+
+# OS / Misc
+.DS_Store
+Thumbs.db
+*.log
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Docker overrides (user-specific)
+docker-compose.override.yml
+
+# Note:
+# - uv.lock is intentionally kept tracked (do NOT ignore).
+# - SQL files are not ignored because this project may include initdb scripts.
