@@ -1,24 +1,9 @@
-version: "3.9"
-
-services:
-  postgres:
-    image: postgres:16
-    container_name: postgres_graph_db
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: postgres_graph
-    ports:
-      - "5432:5432"
-    volumes:
-      - db_data:/var/lib/postgresql/data
-      - ./initdb:/docker-entrypoint-initdb.d
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
-
-volumes:
-  db_data:
+# Postgres now runs on the shared local infrastructure at
+# ~/Documents/Projects/infra: container "local-postgres", 127.0.0.1:5432,
+# user/password postgres/postgres, database "postgres_graph". The shared
+# instance also ships Apache AGE, worth a look for this graph study.
+#
+# The initdb/ scripts (schema + seed) are no longer applied automatically by
+# the postgres image; apply them once with:
+#   docker exec -i local-postgres psql -U postgres -d postgres_graph < initdb/01_schema.sql
+#   docker exec -i local-postgres psql -U postgres -d postgres_graph < initdb/02_seed.sql
